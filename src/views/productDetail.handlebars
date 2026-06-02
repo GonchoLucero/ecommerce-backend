@@ -1,0 +1,66 @@
+<div class="card" style="max-width:700px; margin:0 auto;">
+  <a href="/products" style="color:#e63946; text-decoration:none; font-weight:bold;">← Volver al listado</a>
+  
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-top:1.5rem;">
+    <div>
+      <img src="/img/{{product.thumbnails.[0]}}" 
+           onerror="this.src='/img/Logogiostore.jpg'"
+           alt="{{product.title}}"
+           style="width:100%; border-radius:8px; object-fit:contain; background:#f9f9f9; padding:1rem;">
+    </div>
+    <div>
+      <h1 style="margin-bottom:0.5rem;">{{product.title}}</h1>
+      <p style="color:#666; margin-bottom:1.5rem;">{{product.description}}</p>
+      
+      <p style="font-size:2rem; color:#e63946; font-weight:bold; margin-bottom:1rem;">${{product.price}}</p>
+      
+      <div style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom:1.5rem;">
+        <p><strong>Stock:</strong> {{product.stock}} unidades</p>
+        <p><strong>Categoría:</strong> {{product.category}}</p>
+        <p><strong>Código:</strong> {{product.code}}</p>
+        <p><strong>Estado:</strong>
+          {{#if product.status}}
+            <span class="badge badge-success">Disponible</span>
+          {{else}}
+            <span class="badge badge-danger">No disponible</span>
+          {{/if}}
+        </p>
+      </div>
+
+      <div>
+        <label for="cartId"><strong>Agregar al carrito:</strong></label>
+        <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+          <input type="text" id="cartId" placeholder="ID del carrito" style="width:100%;">
+          <button class="btn btn-success" onclick="addToCart()">Agregar</button>
+        </div>
+        <p id="cartMsg" style="margin-top:0.5rem;"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const productId = "{{product._id}}";
+
+  async function addToCart() {
+    const cartId = document.getElementById('cartId').value.trim();
+    if (!cartId) {
+      document.getElementById('cartMsg').style.color = '#e74c3c';
+      document.getElementById('cartMsg').textContent = 'Ingresá un ID de carrito válido';
+      return;
+    }
+    try {
+      const res = await fetch('/api/carts/' + cartId + '/products/' + productId, { method: 'POST' });
+      const data = await res.json();
+      if (data.status === 'success') {
+        document.getElementById('cartMsg').style.color = '#2ecc71';
+        document.getElementById('cartMsg').textContent = '¡Producto agregado al carrito!';
+      } else {
+        throw new Error(data.message);
+      }
+    } catch (error) {
+      document.getElementById('cartMsg').style.color = '#e74c3c';
+      document.getElementById('cartMsg').textContent = 'Error: ' + error.message;
+    }
+  }
+</script>

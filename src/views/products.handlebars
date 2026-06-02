@@ -1,0 +1,62 @@
+<h1 style="margin-bottom:1.5rem;">Nuestros Productos</h1>
+
+<div style="display:flex; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap; align-items:center;">
+  <input type="text" id="searchInput" placeholder="Buscar por categoría..." style="width:200px;">
+  <select id="sortSelect" style="width:200px;">
+    <option value="">Sin orden</option>
+    <option value="asc">Precio: Menor a Mayor</option>
+    <option value="desc">Precio: Mayor a Menor</option>
+  </select>
+  <button class="btn btn-primary" onclick="applyFilters()">Filtrar</button>
+  <a href="/products" class="btn" style="background:#aaa; color:white;">Limpiar filtros</a>
+</div>
+
+<div class="grid">
+  {{#each products}}
+  <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+    <div>
+      <img src="/img/{{this.thumbnails.[0]}}" 
+           onerror="this.src='/img/Logogiostore.jpg'" 
+           alt="{{this.title}}">
+      <h2 style="font-size:1.1rem;">{{this.title}}</h2>
+      <p style="color:#666; margin-bottom:0.5rem; font-size:0.9rem;">{{this.description}}</p>
+      <p style="font-size:1.2rem; color:#e63946; font-weight:bold; margin-bottom:0.3rem;">${{this.price}}</p>
+      <p style="font-size:0.85rem;"><strong>Categoría:</strong> {{this.category}}</p>
+      <p style="font-size:0.85rem;"><strong>Stock:</strong> {{this.stock}} unidades</p>
+      <p style="margin-top:0.3rem;">
+        {{#if this.status}}
+          <span class="badge badge-success">Disponible</span>
+        {{else}}
+          <span class="badge badge-danger">No disponible</span>
+        {{/if}}
+      </p>
+    </div>
+    <div style="margin-top:1rem;">
+      <a href="/products/{{this._id}}" class="btn btn-primary" style="width:100%; text-align:center;">Ver detalle</a>
+    </div>
+  </div>
+  {{/each}}
+</div>
+
+{{#if (or hasPrevPage hasNextPage)}}
+<div class="pagination">
+  {{#if hasPrevPage}}
+    <a href="{{prevLink}}" class="btn btn-primary">← Anterior</a>
+  {{/if}}
+  <span>Página {{page}} de {{totalPages}}</span>
+  {{#if hasNextPage}}
+    <a href="{{nextLink}}" class="btn btn-primary">Siguiente →</a>
+  {{/if}}
+</div>
+{{/if}}
+
+<script>
+  function applyFilters() {
+    const query = document.getElementById('searchInput').value;
+    const sort = document.getElementById('sortSelect').value;
+    let url = '/products?page=1';
+    if (query) url += '&query=' + query;
+    if (sort) url += '&sort=' + sort;
+    window.location.href = url;
+  }
+</script>

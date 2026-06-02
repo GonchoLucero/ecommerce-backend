@@ -1,0 +1,103 @@
+<h1>Productos en Tiempo Real</h1>
+<p style="color:#666; margin-bottom:1.5rem;">Los cambios se reflejan automáticamente sin recargar la página.</p>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem;">
+  
+  <div class="card">
+    <h2>Agregar Producto</h2>
+    <div class="form-group">
+      <label>Título</label>
+      <input type="text" id="title" placeholder="Nombre del producto">
+    </div>
+    <div class="form-group">
+      <label>Descripción</label>
+      <input type="text" id="description" placeholder="Descripción">
+    </div>
+    <div class="form-group">
+      <label>Código</label>
+      <input type="text" id="code" placeholder="Código único">
+    </div>
+    <div class="form-group">
+      <label>Precio</label>
+      <input type="number" id="price" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label>Stock</label>
+      <input type="number" id="stock" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label>Categoría</label>
+      <input type="text" id="category" placeholder="Categoría">
+    </div>
+    <button class="btn btn-success" onclick="addProduct()">Agregar Producto</button>
+    <p id="msg" style="margin-top:0.5rem;"></p>
+  </div>
+
+  <div>
+    <h2>Listado Actual</h2>
+    <div id="productList">
+      {{#each products}}
+      <div class="card">
+        <h3>{{this.title}}</h3>
+        <p>Precio: ${{this.price}} | Stock: {{this.stock}}</p>
+        <p>Categoría: {{this.category}}</p>
+        <button class="btn btn-danger" style="margin-top:0.5rem;"
+          onclick="deleteProduct('{{this._id}}')">Eliminar</button>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const socket = io();
+
+    socket.on('updateProducts', function(products) {
+      const list = document.getElementById('productList');
+      let html = '';
+      products.forEach(function(p) {
+        html += '<div class="card">';
+        html += '<h3>' + p.title + '</h3>';
+        html += '<p>Precio: $' + p.price + ' | Stock: ' + p.stock + '</p>';
+        html += '<p>Categoría: ' + p.category + '</p>';
+        html += '<button class="btn btn-danger" style="margin-top:0.5rem;" onclick="deleteProduct(\'' + p._id + '\')">Eliminar</button>';
+        html += '</div>';
+      });
+      list.innerHTML = html;
+    });
+
+    window.addProduct = function() {
+      const product = {
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        code: document.getElementById('code').value,
+        price: Number(document.getElementById('price').value),
+        stock: Number(document.getElementById('stock').value),
+        category: document.getElementById('category').value,
+        status: true,
+        thumbnails: []
+      };
+
+      if (!product.title || !product.code || !product.price) {
+        document.getElementById('msg').style.color = '#e74c3c';
+        document.getElementById('msg').textContent = 'Completá los campos obligatorios';
+        return;
+      }
+
+      socket.emit('newProduct', product);
+      document.getElementById('msg').style.color = '#2ecc71';
+      document.getElementById('msg').textContent = 'Producto agregado';
+      ['title','description','code','price','stock','category'].forEach(function(id) {
+        document.getElementById(id).value = '';
+      });
+    };
+
+    window.deleteProduct = function(pid) {
+      if (confirm('Eliminar este producto?')) {
+        socket.emit('deleteProduct', pid);
+      }
+    };
+  });
+</script>
